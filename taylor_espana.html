@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taylor para España</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobrio, de servicio de estudios; la cifra primero y la fórmula a la vista.
+   IDEA: una pizarra de banco central: la ecuación escrita en grande con cada término numerado.
+   PICTURE: la fórmula de Taylor desglosada en bloques que se suman, para España y para la zona del euro.
+   COLOUR and TYPE: blanco, negro, rojo señal #e4002b para España, gris para la zona del euro; Archivo.
+   LAYOUT: borde izquierdo estricto, cifras grandes, secciones con regla gruesa. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--grid:light-dark(#e6e6e6,#262626);--red:#e4002b;--ea:light-dark(#7a7a7a,#a0a0a0);--soft:light-dark(#f3f3f3,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+.kick,.note,.ft{color:var(--mut);font-size:14px}.kick{margin:0 0 6px}.ft{margin:0 0 6px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;max-width:24ch}
+h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 16px;border-top:3px solid var(--ink);padding-top:14px}
+h3{font-size:17px;margin:0 0 8px}
+p{max-width:72ch;margin:0 0 12px}.lead{font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--grid);margin-top:22px}
+.fg{padding:14px 16px 14px 0;border-bottom:1px solid var(--grid)}
+.fg b{display:block;font-stretch:125%;font-weight:800;font-size:clamp(30px,4.2vw,48px);line-height:1;white-space:nowrap}
+.fg span{font-size:14px;color:var(--mut)}.fg.r b{color:var(--red)}.fg.g b{color:var(--ea)}
+.eq{font-stretch:110%;font-size:clamp(20px,2.6vw,30px);font-weight:700;margin:6px 0 22px;line-height:1.3}
+.eq i{font-style:italic;font-weight:600}.eq small{font-size:.55em;color:var(--mut);font-weight:400;display:block;margin-top:4px}
+.wf{margin-bottom:26px}
+.wf .row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px}
+.wf .lab{font-weight:800;font-stretch:112%}
+.bar{position:relative;height:58px;background:var(--soft)}
+.seg{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:1.15;color:#fff;overflow:hidden;white-space:nowrap;border-right:2px solid var(--bg)}
+.seg b{font-size:16px;font-variant-numeric:tabular-nums}
+.tot{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink)}
+.cur{position:absolute;top:-14px;bottom:-14px;width:0;border-left:2px dashed var(--red)}
+.cur span{position:absolute;top:-18px;left:4px;font-size:12px;color:var(--red);white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-left:calc(8.5em + 12px)}
+.terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--grid)}
+.terms div{padding:12px 14px 12px 0;border-bottom:1px solid var(--grid);font-size:14px}.terms b{display:block;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.dist .r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px;padding:5px 0}
+.dist .t{height:22px;background:var(--soft)}.dist .t i{display:block;height:100%}
+.dist .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict{font-stretch:118%;font-weight:800;font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:4px 0 10px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th{text-align:left;font-size:13px;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;font-weight:700}
+td{border-bottom:1px solid var(--grid);padding:8px 10px 8px 0}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.fig{position:relative;height:380px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-bottom:6px}.leg i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle}
+.box{border:2px solid var(--ink);padding:18px 20px 16px;margin-top:26px}.box table{margin-top:4px}tr.media td{border-top:2px solid var(--ink);border-bottom:none}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--grid);margin:6px 0 26px}.tl{padding:14px 16px 14px 0;border-bottom:1px solid var(--grid)}.tl .k{font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.tl b{display:block;font-stretch:118%;font-weight:800;font-size:clamp(26px,3vw,36px);line-height:1.1;color:var(--red);margin:4px 0 2px}.tl b.n{color:var(--ink)}.tl .s{font-size:13px;color:var(--mut);display:block;line-height:1.4}
+.fig.sm{height:300px}
+.pend{background:var(--soft);border-left:6px solid var(--red);padding:14px 18px;margin-top:12px}
+@media(max-width:820px){.tiles,.figs,.terms{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.wf .row{grid-template-columns:minmax(0,1fr)}.axis{margin-left:0}.seg span{display:none}.fig{height:300px}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <p class="kick">Taylor para España · prototipo · 2 de diciembre de 2026 · ejercicio con datos públicos, no es una recomendación de política</p>
+  <h1>Si España decidiera su propia política monetaria, la regla de Taylor pediría un tipo del 5,5 %: tres puntos más que el BCE</h1>
+  <p class="lead">La inflación española (4,1 % en noviembre, 3,0 % la subyacente) está bastante por encima de la de la zona del euro y la economía sigue con una brecha de producción positiva. Con la misma fórmula, a la zona del euro le corresponde un 2,5 %, prácticamente lo que ya tiene. La diferencia no está solo en la inflación: el tipo neutral estimado para España (0,5 %) está cerca de un punto y medio por encima del de la zona del euro (−0,9 %). Ni una ni otra cifra es el tipo que fijará el BCE: son la vara de medir que propuso John Taylor en 1993, aplicada con datos de hoy.</p>
+  <div class="figs">
+    <div class="fg r"><b>5,51 %</b><span>tipo de Taylor para España (caso central)</span></div>
+    <div class="fg"><b>2,50 %</b><span>facilidad de depósito del BCE hoy</span></div>
+    <div class="fg r"><b>+50 pb</b><span>movimiento para España si el ajuste fuera gradual</span></div>
+    <div class="fg g"><b>2,45 %</b><span>tipo de Taylor para la zona del euro</span></div>
+  </div>
+</header>
+
+<section class="band">
+  <h2>La fórmula, término a término</h2>
+  <p class="eq"><i>i</i> = <i>r</i>* + <i>π</i> + 0,5·(<i>π</i> − 2) + 0,5·<i>y</i>
+    <small><i>i</i>: tipo de interés nominal adecuado · <i>r</i>*: tipo real neutral · <i>π</i>: inflación · 2: objetivo del BCE · <i>y</i>: brecha de producción (% del PIB potencial)</small></p>
+  <div class="wf" id="wf"></div>
+  <div class="axis" id="ax"></div>
+  <div class="terms" id="terms" style="margin-top:22px"></div>
+  <div class="box">
+    <h3>Las cuatro brechas de producción (% del PIB potencial)</h3>
+    <div class="scroll"><table><tr><th>Medida</th><th class="n">España</th><th class="n">Zona del euro</th></tr><tr><td><strong>Filtro de Hodrick-Prescott</strong><br><span class="note">PIB trimestral, λ = 1.600, 2026T3</span></td><td class="n">0,29</td><td class="n">0,15</td></tr><tr><td><strong>Comisión Europea</strong><br><span class="note">previsión de otoño de 2025, para 2026</span></td><td class="n">1,52</td><td class="n">−0,41</td></tr><tr><td><strong>Paro frente a la NAWRU</strong><br><span class="note">octubre de 2026, Okun con coeficiente 1</span></td><td class="n">1,40</td><td class="n">−0,06</td></tr><tr><td><strong>Holston-Laubach-Williams</strong><br><span class="note">el mismo modelo que da el r*, 2026T3</span></td><td class="n">1,98</td><td class="n">−1,20</td></tr>
+    <tr class="media"><td><strong>Media (caso central)</strong></td><td class="n"><strong>1,30</strong></td><td class="n"><strong>−0,38</strong></td></tr></table></div>
+    <p class="note" style="margin:10px 0 0">Las cuatro coinciden en el signo para España: la economía está por encima de su potencial. En la zona del euro discrepan, entre −1,20 y 0,15. La de Holston, Laubach y Williams es la más extrema en los dos casos y, como la de Hodrick-Prescott, poco fiable al final de la muestra.</p>
+  </div>
+  <p class="note" style="margin-top:12px">Caso central: inflación = media de la general y la subyacente; brecha = media de las cuatro medidas del recuadro. <i>r</i>*: estimación con el modelo de Holston, Laubach y Williams para cada economía (0,53 % España, −0,93 % zona del euro, 2026T3).</p>
+</section>
+
+<section class="band">
+  <h2>El tipo neutral, estimado</h2>
+  <p>El <i>r</i>* ya no es un supuesto: se estima con el modelo de Holston, Laubach y Williams (2017, con el tratamiento de la pandemia de 2023), el mismo que publica la Reserva Federal de Nueva York. El modelo busca el tipo real con el que la brecha de producción se cerraría y la inflación se estabilizaría, a partir del PIB, la inflación subyacente y el tipo del BCE. Lo descompone en crecimiento tendencial del PIB y un factor <i>z</i> que recoge todo lo demás (ahorro, demografía, demanda de activos seguros).</p>
+  <div class="figs">
+    <div class="fg r"><b>0,53 %</b><span>r* España, 2026T3 (±1,6 pp, una desviación típica)</span></div>
+    <div class="fg g"><b>−0,93 %</b><span>r* zona del euro (±2,1 pp)</span></div>
+    <div class="fg r"><b id="tgES"></b><span>crecimiento tendencial estimado, España</span></div>
+    <div class="fg g"><b id="tgEA"></b><span>crecimiento tendencial, zona del euro</span></div>
+  </div>
+  <div class="leg" style="margin-top:22px"><span><i style="background:var(--red)"></i>España</span><span><i style="background:var(--ea)"></i>Zona del euro</span><span><i style="background:var(--red);opacity:.18;height:10px"></i>Banda de ±1 desviación típica (filtro y parámetros)</span></div>
+  <div class="fig"><svg id="rsfig" role="img" aria-label="Tipo de interés natural estimado para España y la zona del euro, 2000-2026"></svg></div>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <h3>¿Se parece a lo publicado?</h3>
+      <p>Para la zona del euro, la media de 2022 sale en un 0,70 %, la misma cifra que dan Holston, Laubach y Williams (2023) con su muestra desde 1972. Desde 2023 este ejercicio queda por debajo: −0,9 % a finales de 2024, frente a unos −0,1 % en su estimación, según el FMI. Con solo 27 años de datos el nivel del <i>r</i>* es muy incierto: la banda de una desviación típica abarca más de tres puntos en España y más de cuatro en la zona del euro.</p>
+    </div>
+    <div>
+      <h3>Contraste con el crecimiento potencial</h3>
+      <p>El crecimiento tendencial de la zona del euro (<span id="tgEA2"></span>) cuadra con el potencial de la Comisión Europea para 2026 (1,24 %). Para España el modelo da menos (<span id="tgES2"></span>, frente a 2,64 %): la Comisión incorpora el tirón de la inmigración sobre la población activa, que un modelo con solo PIB e inflación no ve. Con el crecimiento de la Comisión, el <i>r</i>* español sería aún algo más alto.</p>
+    </div>
+  </div>
+  <div class="box" style="margin-top:22px">
+    <h3>Nota: la versión anual con series largas de AMECO</h3>
+    <p style="margin:0">Como contraste, se ha estimado también una versión anual del modelo con AMECO (Comisión Europea), hasta 2025. Para la zona del euro se usa un agregado de 11 países desde 1972, y con esa muestra larga todos los parámetros salen de los datos, sin fijar ninguno. Da un <i>r</i>* del 1,3 % en 2025 (±1,5 pp), prácticamente igual al crecimiento tendencial. Para España la versión anual tiene muchos problemas y su cifra debe leerse con mucha cautela. El tipo a corto solo existe desde 1977, y antes de 1999 recoge un régimen monetario muy distinto, con devaluaciones de la peseta y controles de capital. La pendiente de la IS no se identifica: estimada libremente da tipos neutrales absurdos. Hay que tomar los parámetros de la zona del euro, y aun así la brecha de producción resultante no es creíble: −3 % en 2025 y alrededor de −5 % antes de 2000, cuando las otras cuatro medidas dan entre +0,3 % y +2 % hoy. Con esas cautelas, sale un <i>r</i>* del 1,3 % (±1,3 pp). Con estos valores la regla pediría para la zona del euro subir 25 pb en lugar de mantener, y para España seguiría pidiendo subir 50 pb. Que dos estimaciones razonables del mismo modelo se separen más de dos puntos confirma lo incierto que es el <i>r</i>*, y que de él depende la recomendación para la zona del euro.</p>
+  </div>
+</section>
+
+<section class="band two">
+  <div>
+    <h2>Decisión para España</h2>
+    <p class="verdict" id="vES"></p>
+    <p>Ningún banco central salta de golpe al tipo de la regla: ajusta poco a poco. Con una inercia habitual (se recorre un 10–20 % de la distancia en cada reunión), el paso para España sería de <strong id="stES"></strong>, redondeado a múltiplos de 25 pb.</p>
+    <p class="ft">Probabilidad de cada movimiento al variar <i>r</i>* (según su incertidumbre estimada), la medida de inflación, la de brecha, el peso de la brecha (0,5 o 1) y la inercia (0,8–0,9)</p>
+    <div class="dist" id="dES"></div>
+  </div>
+  <div>
+    <h2>Y para la zona del euro</h2>
+    <p class="verdict" id="vEA"></p>
+    <p>Con la misma fórmula y la misma inercia, a la zona del euro le corresponde un paso de <strong id="stEA"></strong>. Con un <i>r</i>* estimado por debajo de cero, la regla queda casi en el tipo actual. Pero la incertidumbre sobre <i>r</i>* reparte las simulaciones a ambos lados: mantener es lo más probable, sin mayoría.</p>
+    <p class="ft">Misma simulación para la zona del euro</p>
+    <div class="dist" id="dEA"></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Las dieciséis variantes</h2>
+  <p>Dos medidas de inflación, cuatro de brecha y dos pesos para la brecha (Taylor 1993, con 0,5; la regla «equilibrada», con 1). Todas con el <i>r</i>* estimado para cada economía.</p>
+  <div class="two">
+    <div class="scroll"><h3>España</h3><table id="gES"></table></div>
+    <div class="scroll"><h3>Zona del euro</h3><table id="gEA"></table></div>
+  </div>
+  <h3 style="margin-top:26px">Sensibilidad al tipo real neutral (caso central)</h3>
+  <div class="scroll"><table id="sens"></table></div>
+  <p class="note" style="margin-top:8px">Cada punto de <i>r</i>* mueve el resultado un punto. Con el mismo <i>r</i>* para las dos economías, España sigue necesitando unos 1,6 puntos más: eso es lo que añaden su inflación y su brecha.</p>
+</section>
+
+<section class="band">
+  <h2>Un tipo, dos economías: 1999–2026</h2>
+  <div class="leg"><span><i style="background:var(--red)"></i>Taylor España</span><span><i style="background:var(--ea)"></i>Taylor zona del euro</span><span><i style="background:var(--ink)"></i>Tipo del BCE (a un día hasta 2021; facilidad de depósito desde 2022)</span></div>
+  <div class="fig"><svg id="hist" role="img" aria-label="Regla de Taylor para España y la zona del euro frente al tipo del BCE"></svg></div>
+  <p class="note">Regla de Taylor 1993 con inflación general, brecha por filtro de Hodrick-Prescott y el <i>r</i>* estimado de cada trimestre (de una cola, con la información disponible hasta ese momento); sin 2020T1–2021T2, cuando la brecha de la pandemia no tiene sentido en esta regla. Entre 2000 y 2008 la regla pedía para España tipos claramente por encima de los del BCE: el boom inmobiliario se financió con una política monetaria demasiado laxa para España. En 2012–2014 ocurría lo contrario.</p>
+</section>
+
+<section class="band">
+  <h2>Últimos datos de España</h2>
+  <div class="tiles"><div class="tl"><span class="k">IAPC general · nov.</span><b>4,1 %</b><span class="s">octubre 4,9&nbsp;% · zona del euro 3,7&nbsp;% (4,0&nbsp;%)</span></div><div class="tl"><span class="k">Subyacente · nov.</span><b>3,0 %</b><span class="s">octubre 3,6&nbsp;% · zona del euro 2,4&nbsp;% (2,6&nbsp;%)</span></div><div class="tl"><span class="k">Energía · nov.</span><b>17,3 %</b><span class="s">octubre 21,1&nbsp;% · zona del euro 18,1&nbsp;% (21,0&nbsp;%)</span></div><div class="tl"><span class="k">Alimentos · nov.</span><b>2,3 %</b><span class="s">octubre 2,5&nbsp;% · zona del euro 1,7&nbsp;% (1,5&nbsp;%)</span></div><div class="tl"><span class="k">PIB · 2026T3</span><b>+0,63 %</b><span class="s">trimestral (2026T2 +0,66&nbsp;%) · interanual +2,66&nbsp;% · zona del euro +0,41&nbsp;% y +1,29&nbsp;%</span></div><div class="tl"><span class="k">Paro · oct.</span><b>10,3 %</b><span class="s">septiembre 10,3&nbsp;% · zona del euro 6,6&nbsp;% (6,5&nbsp;%)</span></div><div class="tl"><span class="k">Bono a 10 años · 30 nov.</span><b class="n">3,83 %</b><span class="s">prima frente a Alemania 65&nbsp;pb (media de octubre)</span></div><div class="tl"><span class="k">Facilidad de depósito</span><b class="n">2,50 %</b><span class="s">tipo de referencia del BCE para toda la zona del euro</span></div></div>
+  <div class="two">
+    <div>
+      <h3>Inflación general, tasa anual</h3>
+      <div class="leg"><span><i style="background:var(--red)"></i>España</span><span><i style="background:var(--ea)"></i>Zona del euro</span><span><i style="background:var(--ink);height:1px;border-top:1px dashed var(--ink)"></i>Objetivo del 2 %</span></div>
+      <div class="fig sm"><svg id="inf" role="img" aria-label="Inflación general de España y de la zona del euro, enero de 2025 a noviembre de 2026"></svg></div>
+    </div>
+    <div>
+      <h3>PIB en volumen, variación trimestral</h3>
+      <div class="leg"><span><i style="background:var(--red);height:10px"></i>España</span><span><i style="background:var(--ea);height:10px"></i>Zona del euro</span></div>
+      <div class="fig sm"><svg id="pib" role="img" aria-label="Crecimiento trimestral del PIB de España y de la zona del euro, 2024T4 a 2026T3"></svg></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">Inflación: IAPC (Eurostat); noviembre es estimación adelantada. PIB: INE (CNTR) y Eurostat, corregido de estacionalidad y calendario. Paro: Eurostat, desestacionalizado. Bono: Banco de España (diario) y Eurostat (criterio de convergencia, mensual).</p>
+</section>
+
+<section class="band">
+  <h2>Datos y método</h2>
+  <div class="two">
+    <div>
+      <p><strong>Inflación:</strong> IAPC, tasa anual (Eurostat, prc_hicp_minr). Noviembre de 2026 es estimación adelantada.</p>
+      <p><strong>Brecha de producción:</strong> (1) filtro de Hodrick-Prescott (λ = 1.600) sobre el PIB en volumen corregido de estacionalidad, con 2020T1–2021T2 interpolados para que la pandemia no deforme la tendencia (INE, CNTR, hasta 2026T3; Eurostat namq_10_gdp para la zona del euro); (2) Comisión Europea, previsión de otoño de 2025 para 2026; (3) tasa de paro de octubre de 2026 frente a la NAWRU de la Comisión, con una relación uno a uno entre brecha de paro y de producción; (4) la que estima el modelo de Holston, Laubach y Williams junto con el <i>r</i>*.</p>
+      <p><strong>Tipo del BCE:</strong> Banco de España (facilidad de depósito) y Eurostat (tipo a un día).</p>
+      <p><strong>Tipo neutral (r*):</strong> modelo de Holston, Laubach y Williams programado en R, con PIB en volumen (2000T2–2026T3), IAPC subyacente (sin energía, alimentos, alcohol y tabaco) y tipo real ex ante (tipo del BCE menos la media de la inflación de los cuatro trimestres anteriores). La pandemia se trata con factores que multiplican la varianza de las perturbaciones en 2020, 2021 y 2022. Con una muestra tan corta, la pendiente de la curva IS y la variabilidad de <i>z</i> no se identifican (la estimación libre da tipos neutrales absurdos), así que se fijan en los valores de Holston, Laubach y Williams para la zona del euro (<i>a<sub>r</sub></i> = −0,037; <i>λ<sub>g</sub></i> = 0,039; <i>λ<sub>z</sub></i> = 0,023); el resto se estima por máxima verosimilitud. Se usa la estimación de una cola.</p>
+      <p><strong>Supuestos de la estimación del r*:</strong></p>
+      <ul style="margin:-6px 0 14px;padding-left:20px;line-height:1.55">
+        <li><i>r</i>* = crecimiento tendencial del PIB + <i>z</i>, con coeficiente 1 sobre el crecimiento. Ambos componentes siguen paseos aleatorios: los cambios se consideran permanentes.</li>
+        <li>La brecha de producción depende de su pasado y de la diferencia entre el tipo real y el <i>r</i>* de los dos trimestres anteriores (curva IS). La pendiente se restringe a ser negativa (≤ −0,0025).</li>
+        <li>La inflación depende de su pasado y de la brecha del trimestre anterior (curva de Phillips con coeficientes que suman uno). La pendiente se restringe a ser positiva (≥ 0,025).</li>
+        <li>Las expectativas de inflación son adaptativas: la media de los últimos cuatro trimestres. El tipo nominal relevante es el del BCE (EONIA hasta 2021 y facilidad de depósito después), también para España.</li>
+        <li>La pandemia solo aumenta la varianza de las perturbaciones en 2020–2022; no cambia los parámetros.</li>
+        <li>El punto de partida de la producción potencial es la tendencia lineal de 1995–1999.</li>
+        <li>La variabilidad del crecimiento tendencial y de <i>z</i> sigue la relación de Stock y Watson (estimador mediana-insesgado). En la versión trimestral se toma de HLW; en la anual, de los datos de la zona del euro.</li>
+        <li>Las bandas recogen la incertidumbre del filtro y de los parámetros estimados, pero no la del modelo: otras especificaciones pueden dar valores fuera de ellas, como muestra la versión anual.</li>
+      </ul>
+      <p><strong>Versión anual (contraste):</strong> AMECO, otoño de 2026, datos hasta 2025. PIB en volumen, deflactor del consumo privado y tipo de interés a corto. La zona del euro es un agregado de 11 países (sin Irlanda), con inflación y tipos ponderados por el PIB real del año anterior.</p>
+    </div>
+    <div>
+      <p><strong>Límites:</strong> el filtro de Hodrick-Prescott es poco fiable al final de la muestra; la estimación de la Comisión tiene un año; <i>r</i>* no se observa y su estimación tiene una banda de varios puntos. La regla describe, no prescribe: ignora la transmisión de la política monetaria, las expectativas y el balance del banco central.</p>
+      <p><strong>Sobre España:</strong> España no tiene política monetaria propia. La diferencia entre su regla y la de la zona del euro mide cuánto le aprieta, o le afloja, la política común; la respuesta a esa diferencia está en la política fiscal y macroprudencial.</p>
+      <div class="pend">Cálculos con datos públicos del INE, Eurostat, Banco de España y Comisión Europea, consultados el 2 de diciembre de 2026. Referencia: Holston, Laubach y Williams (2023), «Measuring the Natural Rate of Interest after COVID-19», Federal Reserve Bank of New York Staff Reports 1063. Análisis elaborado con Claude (Anthropic); no es una estimación ni una opinión institucional.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const D={"gaps": {"ES": {"HP": 0.29, "CE": 1.52, "Paro": 1.4, "HLW": 1.98}, "EA": {"HP": 0.15, "CE": -0.41, "Paro": -0.06, "HLW": -1.2}}, "hist": [["1999T1", 5.12, 2.54, 3.06, 3.62, 2.59], ["1999T2", 5.68, 2.7, 2.61, 3.62, 2.59], ["1999T3", 6.04, 3.2, 2.47, 3.62, 2.59], ["1999T4", 6.58, 3.96, 2.83, 3.62, 2.59], ["2000T1", 7.36, 4.96, 3.28, 3.62, 2.59], ["2000T2", 7.88, 4.97, 3.97, 3.62, 2.59], ["2000T3", 8.23, 5.31, 4.44, 3.31, 2.37], ["2000T4", 8.77, 5.5, 4.81, 3.27, 2.25], ["2001T1", 7.14, 5.99, 4.84, 3.32, 3.03], ["2001T2", 7.9, 6.21, 4.75, 2.97, 2.24], ["2001T3", 6.04, 5.11, 4.33, 3.25, 2.17], ["2001T4", 5.92, 4.17, 3.61, 2.93, 1.89], ["2002T1", 6.36, 4.71, 3.28, 2.59, 1.88], ["2002T2", 7.09, 4.23, 3.32, 2.71, 1.99], ["2002T3", 6.72, 4.04, 3.3, 2.56, 1.94], ["2002T4", 7.32, 4.17, 3.23, 2.61, 1.84], ["2003T1", 7.22, 3.54, 2.77, 2.77, 1.58], ["2003T2", 5.3, 2.82, 2.44, 2.39, 1.55], ["2003T3", 5.49, 3.09, 2.07, 2.48, 1.7], ["2003T4", 5.17, 3.31, 2.01, 2.52, 1.72], ["2004T1", 4.09, 2.73, 2.02, 2.37, 1.66], ["2004T2", 5.79, 3.74, 2.04, 2.51, 1.69], ["2004T3", 5.81, 3.4, 2.05, 2.42, 1.54], ["2004T4", 5.96, 3.5, 2.08, 2.32, 1.56], ["2005T1", 5.76, 2.93, 2.06, 2.36, 1.47], ["2005T2", 5.81, 3.01, 2.07, 2.35, 1.52], ["2005T3", 6.24, 3.56, 2.08, 2.36, 1.54], ["2005T4", 6.49, 3.71, 2.14, 2.36, 1.56], ["2006T1", 7.61, 4.09, 2.4, 2.43, 1.63], ["2006T2", 7.58, 4.76, 2.63, 2.35, 1.75], ["2006T3", 7.12, 4.31, 2.94, 2.35, 1.67], ["2006T4", 5.96, 4.36, 3.37, 2.33, 1.86], ["2007T1", 5.84, 4.69, 3.61, 2.32, 1.89], ["2007T2", 6.13, 4.97, 3.86, 2.31, 1.92], ["2007T3", 6.2, 4.93, 4.05, 2.25, 1.86], ["2007T4", 8.73, 6.64, 3.95, 2.19, 1.9], ["2008T1", 9.33, 7.67, 4.05, 2.02, 1.93], ["2008T2", 9.43, 7.49, 4.0, 1.89, 1.61], ["2008T3", 9.61, 7.37, 4.25, 1.78, 1.51], ["2008T4", 4.66, 3.72, 3.15, 1.24, 1.09], ["2009T1", -0.42, -0.57, 1.38, 0.51, 0.36], ["2009T2", -1.49, -1.38, 0.77, 1.08, 0.77], ["2009T3", -1.73, -2.1, 0.36, 1.05, 0.73], ["2009T4", 0.01, -0.7, 0.36, 0.89, 0.66], ["2010T1", 1.49, 0.45, 0.34, 0.75, 0.57], ["2010T2", 3.39, 1.73, 0.35, 0.85, 0.7], ["2010T3", 3.02, 2.11, 0.45, 0.77, 0.67], ["2010T4", 3.96, 2.8, 0.6, 0.77, 0.69], ["2011T1", 4.94, 4.07, 0.67, 0.64, 0.82], ["2011T2", 5.01, 4.42, 1.04, 0.55, 0.79], ["2011T3", 3.9, 4.14, 0.97, 0.26, 0.63], ["2011T4", 3.46, 4.32, 0.79, 0.18, 0.6], ["2012T1", 1.51, 3.71, 0.37, -0.1, 0.49], ["2012T2", 0.95, 3.03, 0.34, -0.27, 0.39], ["2012T3", 2.25, 2.93, 0.13, -0.11, 0.33], ["2012T4", 2.46, 2.11, 0.08, -0.13, 0.13], ["2013T1", 1.74, 1.08, 0.07, -0.08, -0.0], ["2013T2", 0.27, 0.73, 0.08, -0.13, 0.09], ["2013T3", -0.77, 0.53, 0.09, -0.34, -0.03], ["2013T4", -2.64, -0.45, 0.12, -0.58, -0.19], ["2014T1", -2.79, -0.48, 0.18, -0.56, -0.12], ["2014T2", -2.45, -0.73, 0.19, -0.49, -0.18], ["2014T3", -2.99, -0.92, 0.02, -0.39, -0.12], ["2014T4", -2.93, -1.26, -0.02, -0.32, -0.19], ["2015T1", -3.23, -1.7, -0.05, -0.14, -0.08], ["2015T2", -1.58, -0.35, -0.1, -0.05, 0.11], ["2015T3", -1.67, -0.28, -0.12, -0.03, 0.23], ["2015T4", -1.34, -0.62, -0.16, 0.03, 0.1], ["2016T1", -1.79, -0.9, -0.26, 0.02, 0.06], ["2016T2", -2.51, -1.47, -0.34, -0.18, -0.13], ["2016T3", -1.09, -0.8, -0.34, -0.01, -0.03], ["2016T4", 0.52, 0.18, -0.35, -0.04, 0.09], ["2017T1", 3.51, 1.85, -0.35, 0.08, 0.12], ["2017T2", 3.04, 1.85, -0.36, 0.27, 0.32], ["2017T3", 2.69, 1.99, -0.36, 0.22, 0.4], ["2017T4", 2.15, 1.99, -0.35, 0.03, 0.32], ["2018T1", 1.34, 1.42, -0.36, 0.0, 0.17], ["2018T2", 2.6, 2.2, -0.36, 0.01, 0.22], ["2018T3", 3.27, 2.61, -0.36, -0.03, 0.16], ["2018T4", 2.59, 2.39, -0.36, -0.01, 0.22], ["2019T1", 1.75, 1.91, -0.37, -0.08, 0.28], ["2019T2", 1.59, 1.79, -0.37, -0.12, 0.24], ["2019T3", 0.5, 0.95, -0.38, -0.2, 0.14], ["2019T4", 0.83, 0.73, -0.46, -0.12, 0.1], ["2020T1", null, null, -0.45, -0.12, 0.09], ["2020T2", null, null, -0.46, -0.12, 0.08], ["2020T3", null, null, -0.47, -0.11, 0.1], ["2020T4", null, null, -0.47, -0.12, 0.09], ["2021T1", null, null, -0.48, -0.0, 0.22], ["2021T2", null, null, -0.48, 0.03, 0.3], ["2021T3", 2.13, 3.24, -0.48, 0.28, 0.39], ["2021T4", 6.78, 6.2, -0.49, 0.46, 0.45], ["2022T1", 10.4, 8.67, -0.5, 0.51, 0.5], ["2022T2", 12.78, 12.09, -0.5, 0.62, 0.7], ["2022T3", 14.62, 14.15, -0.02, 0.6, 0.78], ["2022T4", 9.19, 15.01, 1.29, 0.5, 0.82], ["2023T1", 6.96, 11.92, 2.33, 0.61, 0.93], ["2023T2", 2.91, 9.12, 3.16, 0.12, 0.92], ["2023T3", 3.12, 6.94, 3.69, 0.46, 0.62], ["2023T4", 4.25, 2.54, 4.0, 0.34, -0.36], ["2024T1", 4.47, 2.15, 4.0, 0.48, -0.64], ["2024T2", 5.07, 1.74, 3.95, 0.34, -0.88], ["2024T3", 3.16, 1.47, 3.72, 0.27, -0.79], ["2024T4", 3.06, 1.44, 3.28, 0.18, -0.88], ["2025T1", 3.34, 1.75, 2.79, 0.06, -0.86], ["2025T2", 2.76, 0.94, 2.26, 0.25, -1.1], ["2025T3", 3.64, 1.02, 2.0, 0.23, -1.09], ["2025T4", 4.31, 0.99, 2.0, 0.39, -1.09], ["2026T1", 3.71, 0.69, 2.0, 0.37, -1.24], ["2026T2", 5.04, 2.56, 2.04, 0.52, -0.95], ["2026T3", 6.43, 3.1, 2.29, 0.53, -0.93], ["2026T4", 6.43, 3.92, 2.5, 0.53, -0.93]], "out": {"ES": {"grid": [["head", "HP", "Taylor 1993", 5.83], ["head", "HP", "Equilibrada", 5.97], ["head", "CE", "Taylor 1993", 6.44], ["head", "CE", "Equilibrada", 7.2], ["head", "Paro", "Taylor 1993", 6.38], ["head", "Paro", "Equilibrada", 7.08], ["head", "HLW", "Taylor 1993", 6.67], ["head", "HLW", "Equilibrada", 7.66], ["core", "HP", "Taylor 1993", 4.18], ["core", "HP", "Equilibrada", 4.32], ["core", "CE", "Taylor 1993", 4.79], ["core", "CE", "Equilibrada", 5.55], ["core", "Paro", "Taylor 1993", 4.73], ["core", "Paro", "Equilibrada", 5.43], ["core", "HLW", "Taylor 1993", 5.02], ["core", "HLW", "Equilibrada", 6.01]], "median": 5.9, "comp": {"rs": 0.533225401500846, "rs_se": 1.62283946541997, "pi": 3.55, "desv": 0.7749999999999999, "gap": 0.6487499999999999, "total": 5.506975401500846}, "dist": {"-0.5": 0.00135, "-0.25": 0.01185, "0.0": 0.0873, "0.25": 0.25725, "0.5": 0.3189, "0.75": 0.32335}, "inertial": 3.01, "step": 0.51, "sens": {"-1.0": 3.97, "0": 4.97, "0.5": 5.47, "1.0": 5.97}}, "EA": {"grid": [["head", "HP", "Taylor 1993", 3.69], ["head", "HP", "Equilibrada", 3.77], ["head", "CE", "Taylor 1993", 3.41], ["head", "CE", "Equilibrada", 3.21], ["head", "Paro", "Taylor 1993", 3.59], ["head", "Paro", "Equilibrada", 3.56], ["head", "HLW", "Taylor 1993", 3.02], ["head", "HLW", "Equilibrada", 2.42], ["core", "HP", "Taylor 1993", 1.74], ["core", "HP", "Equilibrada", 1.82], ["core", "CE", "Taylor 1993", 1.46], ["core", "CE", "Equilibrada", 1.26], ["core", "Paro", "Taylor 1993", 1.64], ["core", "Paro", "Equilibrada", 1.61], ["core", "HLW", "Taylor 1993", 1.07], ["core", "HLW", "Equilibrada", 0.47]], "median": 2.12, "comp": {"rs": -0.930254916162795, "rs_se": 2.0967044993426, "pi": 3.05, "desv": 0.5249999999999999, "gap": -0.19, "total": 2.4547450838372047}, "dist": {"-0.5": 0.1559, "-0.25": 0.22185, "0.0": 0.28385, "0.25": 0.2107, "0.5": 0.092, "0.75": 0.0357}, "inertial": 2.443, "step": -0.05699999999999998, "sens": {"-1.0": 2.38, "0": 3.38, "0.5": 3.88, "1.0": 4.38}}}, "cur": 2.5, "rstar": {"ES": [["2000T2", 3.62, 1.55], ["2000T3", 3.31, 1.51], ["2000T4", 3.27, 1.46], ["2001T1", 3.32, 1.41], ["2001T2", 2.97, 1.37], ["2001T3", 3.25, 1.34], ["2001T4", 2.93, 1.31], ["2002T1", 2.59, 1.29], ["2002T2", 2.71, 1.27], ["2002T3", 2.56, 1.25], ["2002T4", 2.61, 1.24], ["2003T1", 2.77, 1.23], ["2003T2", 2.39, 1.22], ["2003T3", 2.48, 1.21], ["2003T4", 2.52, 1.21], ["2004T1", 2.37, 1.21], ["2004T2", 2.51, 1.21], ["2004T3", 2.42, 1.21], ["2004T4", 2.32, 1.21], ["2005T1", 2.36, 1.22], ["2005T2", 2.35, 1.22], ["2005T3", 2.36, 1.23], ["2005T4", 2.36, 1.23], ["2006T1", 2.43, 1.24], ["2006T2", 2.35, 1.25], ["2006T3", 2.35, 1.26], ["2006T4", 2.33, 1.26], ["2007T1", 2.32, 1.27], ["2007T2", 2.31, 1.28], ["2007T3", 2.25, 1.29], ["2007T4", 2.19, 1.3], ["2008T1", 2.02, 1.31], ["2008T2", 1.89, 1.32], ["2008T3", 1.78, 1.33], ["2008T4", 1.24, 1.34], ["2009T1", 0.51, 1.37], ["2009T2", 1.08, 1.36], ["2009T3", 1.05, 1.36], ["2009T4", 0.89, 1.37], ["2010T1", 0.75, 1.38], ["2010T2", 0.85, 1.38], ["2010T3", 0.77, 1.39], ["2010T4", 0.77, 1.4], ["2011T1", 0.64, 1.41], ["2011T2", 0.55, 1.42], ["2011T3", 0.26, 1.44], ["2011T4", 0.18, 1.45], ["2012T1", -0.1, 1.47], ["2012T2", -0.27, 1.48], ["2012T3", -0.11, 1.49], ["2012T4", -0.13, 1.51], ["2013T1", -0.08, 1.51], ["2013T2", -0.13, 1.52], ["2013T3", -0.34, 1.52], ["2013T4", -0.58, 1.53], ["2014T1", -0.56, 1.53], ["2014T2", -0.49, 1.53], ["2014T3", -0.39, 1.52], ["2014T4", -0.32, 1.52], ["2015T1", -0.14, 1.51], ["2015T2", -0.05, 1.5], ["2015T3", -0.03, 1.5], ["2015T4", 0.03, 1.5], ["2016T1", 0.02, 1.5], ["2016T2", -0.18, 1.5], ["2016T3", -0.01, 1.5], ["2016T4", -0.04, 1.5], ["2017T1", 0.08, 1.5], ["2017T2", 0.27, 1.5], ["2017T3", 0.22, 1.5], ["2017T4", 0.03, 1.5], ["2018T1", 0.0, 1.51], ["2018T2", 0.01, 1.5], ["2018T3", -0.03, 1.51], ["2018T4", -0.01, 1.51], ["2019T1", -0.08, 1.51], ["2019T2", -0.12, 1.51], ["2019T3", -0.2, 1.52], ["2019T4", -0.12, 1.52], ["2020T1", -0.12, 1.53], ["2020T2", -0.12, 1.54], ["2020T3", -0.11, 1.55], ["2020T4", -0.12, 1.57], ["2021T1", -0.0, 1.57], ["2021T2", 0.03, 1.58], ["2021T3", 0.28, 1.59], ["2021T4", 0.46, 1.62], ["2022T1", 0.51, 1.63], ["2022T2", 0.62, 1.65], ["2022T3", 0.6, 1.66], ["2022T4", 0.5, 1.67], ["2023T1", 0.61, 1.68], ["2023T2", 0.12, 1.66], ["2023T3", 0.46, 1.66], ["2023T4", 0.34, 1.65], ["2024T1", 0.48, 1.64], ["2024T2", 0.34, 1.63], ["2024T3", 0.27, 1.63], ["2024T4", 0.18, 1.63], ["2025T1", 0.06, 1.63], ["2025T2", 0.25, 1.63], ["2025T3", 0.23, 1.62], ["2025T4", 0.39, 1.62], ["2026T1", 0.37, 1.62], ["2026T2", 0.52, 1.62], ["2026T3", 0.53, 1.62]], "EA": [["2000T2", 2.59, 1.53], ["2000T3", 2.37, 1.47], ["2000T4", 2.25, 1.41], ["2001T1", 3.03, 1.37], ["2001T2", 2.24, 1.34], ["2001T3", 2.17, 1.31], ["2001T4", 1.89, 1.3], ["2002T1", 1.88, 1.29], ["2002T2", 1.99, 1.29], ["2002T3", 1.94, 1.29], ["2002T4", 1.84, 1.29], ["2003T1", 1.58, 1.3], ["2003T2", 1.55, 1.31], ["2003T3", 1.7, 1.32], ["2003T4", 1.72, 1.33], ["2004T1", 1.66, 1.34], ["2004T2", 1.69, 1.35], ["2004T3", 1.54, 1.37], ["2004T4", 1.56, 1.38], ["2005T1", 1.47, 1.4], ["2005T2", 1.52, 1.41], ["2005T3", 1.54, 1.43], ["2005T4", 1.56, 1.44], ["2006T1", 1.63, 1.46], ["2006T2", 1.75, 1.47], ["2006T3", 1.67, 1.49], ["2006T4", 1.86, 1.5], ["2007T1", 1.89, 1.52], ["2007T2", 1.92, 1.53], ["2007T3", 1.86, 1.55], ["2007T4", 1.9, 1.56], ["2008T1", 1.93, 1.58], ["2008T2", 1.61, 1.59], ["2008T3", 1.51, 1.61], ["2008T4", 1.09, 1.64], ["2009T1", 0.36, 1.7], ["2009T2", 0.77, 1.68], ["2009T3", 0.73, 1.69], ["2009T4", 0.66, 1.71], ["2010T1", 0.57, 1.71], ["2010T2", 0.7, 1.71], ["2010T3", 0.67, 1.73], ["2010T4", 0.69, 1.73], ["2011T1", 0.82, 1.73], ["2011T2", 0.79, 1.75], ["2011T3", 0.63, 1.76], ["2011T4", 0.6, 1.78], ["2012T1", 0.49, 1.8], ["2012T2", 0.39, 1.82], ["2012T3", 0.33, 1.83], ["2012T4", 0.13, 1.85], ["2013T1", -0.0, 1.87], ["2013T2", 0.09, 1.86], ["2013T3", -0.03, 1.87], ["2013T4", -0.19, 1.87], ["2014T1", -0.12, 1.87], ["2014T2", -0.18, 1.88], ["2014T3", -0.12, 1.88], ["2014T4", -0.19, 1.89], ["2015T1", -0.08, 1.88], ["2015T2", 0.11, 1.89], ["2015T3", 0.23, 1.89], ["2015T4", 0.1, 1.89], ["2016T1", 0.06, 1.89], ["2016T2", -0.13, 1.9], ["2016T3", -0.03, 1.9], ["2016T4", 0.09, 1.9], ["2017T1", 0.12, 1.9], ["2017T2", 0.32, 1.9], ["2017T3", 0.4, 1.9], ["2017T4", 0.32, 1.91], ["2018T1", 0.17, 1.92], ["2018T2", 0.22, 1.92], ["2018T3", 0.16, 1.92], ["2018T4", 0.22, 1.92], ["2019T1", 0.28, 1.93], ["2019T2", 0.24, 1.93], ["2019T3", 0.14, 1.94], ["2019T4", 0.1, 1.95], ["2020T1", 0.09, 1.96], ["2020T2", 0.08, 1.98], ["2020T3", 0.1, 2.0], ["2020T4", 0.09, 2.01], ["2021T1", 0.22, 2.02], ["2021T2", 0.3, 2.04], ["2021T3", 0.39, 2.05], ["2021T4", 0.45, 2.07], ["2022T1", 0.5, 2.09], ["2022T2", 0.7, 2.11], ["2022T3", 0.78, 2.14], ["2022T4", 0.82, 2.16], ["2023T1", 0.93, 2.18], ["2023T2", 0.92, 2.17], ["2023T3", 0.62, 2.16], ["2023T4", -0.36, 2.13], ["2024T1", -0.64, 2.12], ["2024T2", -0.88, 2.12], ["2024T3", -0.79, 2.11], ["2024T4", -0.88, 2.11], ["2025T1", -0.86, 2.11], ["2025T2", -1.1, 2.11], ["2025T3", -1.09, 2.11], ["2025T4", -1.09, 2.11], ["2026T1", -1.24, 2.11], ["2026T2", -0.95, 2.1], ["2026T3", -0.93, 2.1]]}, "last": "2026T3", "gtrend": {"EA": 1.32, "ES": 1.6}, "infl": {"m": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "ES": [2.9, 2.9, 2.2, 2.2, 2.0, 2.3, 2.7, 2.7, 3.0, 3.2, 3.2, 3.0, 2.4, 2.5, 3.4, 3.5, 3.6, 3.6, 3.9, 4.6, 5.0, 4.9, 4.1], "EA": [2.5, 2.3, 2.2, 2.2, 1.9, 2.0, 2.0, 2.0, 2.2, 2.1, 2.1, 2.0, 1.7, 1.9, 2.6, 3.0, 3.2, 2.8, 2.9, 3.2, 3.8, 4.0, 3.7]}, "pib": {"q": ["2024T4", "2025T1", "2025T2", "2025T3", "2025T4", "2026T1", "2026T2", "2026T3"], "ES": [0.66, 0.48, 0.67, 0.57, 0.73, 0.61, 0.66, 0.63], "EA": [0.3, 0.49, 0.02, 0.32, 0.23, 0.0, 0.64, 0.41]}};
+const f=(v,d=2)=>(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
+const pb=v=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+' pb';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CUR=D.cur, NM={ES:'España',EA:'Zona del euro'}, COL={ES:'var(--red)',EA:'var(--ea)'};
+// Cascada
+const MAX=7;
+const seg=(c)=>[['r*',c.rs,'#3a3a3a'],['π',c.pi,'#111'],['0,5·(π−2)',c.desv,'#e4002b'],['0,5·y',c.gap,'#8a1c2b']];
+let h='';
+for(const k of ['ES','EA']){const c=D.out[k].comp;let x=0,parts='';
+  const sg=seg(c);for(const [n,v,col] of sg.filter(s=>s[1]>=0).concat(sg.filter(s=>s[1]<0))){ if(v>=0){parts+=`<div class="seg" style="left:${x/MAX*100}%;width:${v/MAX*100}%;background:${col}"><span>${n}</span><b>${f(v)}</b></div>`;x+=v;} else {x+=v;parts+=`<div class="seg" style="left:${x/MAX*100}%;width:${-v/MAX*100}%;background:repeating-linear-gradient(45deg,#3a3a3a,#3a3a3a 5px,#8c8c8c 5px,#8c8c8c 10px);opacity:.92" title="${n}: ${f(v)}">${-v>=0.4?`<span>${n} (resta)</span><b>${f(v)}</b>`:''}</div>`;} }
+  h+=`<div class="row"><span class="lab" style="color:${COL[k]}">${NM[k]}<br><span style="font-size:28px">${f(c.total)} %</span></span><div class="bar">${parts}<b class="tot" style="left:${c.total/MAX*100}%"></b><i class="cur" style="left:${CUR/MAX*100}%">${k==='ES'?`<span>BCE ${f(CUR)} %</span>`:''}</i></div></div>`;}
+document.getElementById('wf').innerHTML=h;
+document.getElementById('ax').innerHTML=[0,1,2,3,4,5,6,7].map(v=>`<span>${v} %</span>`).join('');
+const c=D.out.ES.comp,e=D.out.EA.comp;
+document.getElementById('terms').innerHTML=[
+ ['Tipo real neutral',`España ${f(c.rs)} · zona del euro ${f(e.rs)}`,'El tipo real que ni estimula ni frena.'],
+ ['Inflación',`España ${f(c.pi)} · zona del euro ${f(e.pi)}`,'Para mantener el tipo real, el nominal sube uno a uno con la inflación.'],
+ ['Desvío del objetivo',`España ${f(c.desv)} · zona del euro ${f(e.desv)}`,'Medio punto extra por cada punto de inflación sobre el 2 %: el tipo real sube.'],
+ ['Brecha de producción',`España ${f(c.gap)} · zona del euro ${f(e.gap)}`,'Medio punto por cada punto que el PIB supera su potencial.']].map(t=>`<div><b>${t[0]}</b>${t[1]}<br><span class="note">${t[2]}</span></div>`).join('');
+// Decisión y distribución
+for(const k of ['ES','EA']){const o=D.out[k];const step=0.15*(o.comp.total-CUR);const r=Math.round(step/0.25)*0.25;
+  document.getElementById('v'+k).innerHTML=(r>0?'Subir ':r<0?'Bajar ':'Mantener ')+(r?Math.round(Math.abs(r)*100)+' pb, hasta el '+f(CUR+r)+' %':'el '+f(CUR)+' %');
+  document.getElementById('st'+k).textContent=pb(step)+' (sin redondear)';
+  const ds=Object.entries(o.dist).map(([m,p])=>[parseFloat(m),p]).filter(x=>x[1]>0.005).sort((a,b)=>a[0]-b[0]);
+  const mx=Math.max(...ds.map(x=>x[1]));
+  document.getElementById('d'+k).innerHTML=ds.map(([m,p])=>`<div class="r"><span>${m===0?'Mantener':pb(m)}</span><span class="t"><i style="width:${p/mx*100}%;background:${p===mx?COL[k]:'var(--ink)'}"></i></span><span class="v">${Math.round(p*100)} %</span></div>`).join('');}
+// Variantes
+const PN={head:'General',core:'Subyacente'},GN={HP:'Hodrick-Prescott',CE:'Comisión Europea',Paro:'Paro − NAWRU',HLW:'Holston-Laubach-Williams'};
+for(const k of ['ES','EA']){const g=D.out[k].grid;
+  document.getElementById('g'+k).innerHTML='<tr><th>Inflación</th><th>Brecha</th><th class="n">Taylor 1993</th><th class="n">Equilibrada</th></tr>'+
+   ['head','core'].flatMap(p=>['HP','CE','Paro','HLW'].map(b=>{const a=g.find(x=>x[0]===p&&x[1]===b&&x[2]==='Taylor 1993')[3],q=g.find(x=>x[0]===p&&x[1]===b&&x[2]==='Equilibrada')[3];
+   return `<tr><td>${PN[p]}</td><td>${GN[b]}</td><td class="n">${f(a)} %</td><td class="n">${f(q)} %</td></tr>`})).join('');}
+document.getElementById('sens').innerHTML='<tr><th>r*</th><th class="n">España</th><th class="n">Zona del euro</th><th class="n">Diferencia</th></tr>'+
+ `<tr><td><strong>Estimado (HLW)</strong>: ${f(D.out.ES.comp.rs)} % y ${f(D.out.EA.comp.rs)} %</td><td class="n"><strong>${f(D.out.ES.comp.total)} %</strong></td><td class="n"><strong>${f(D.out.EA.comp.total)} %</strong></td><td class="n"><strong>${f(D.out.ES.comp.total-D.out.EA.comp.total)} pp</strong></td></tr>`+
+ ['-1.0','0','0.5','1.0'].map(r=>`<tr><td>${f(parseFloat(r),1)} % para las dos</td><td class="n">${f(D.out.ES.sens[r])} %</td><td class="n">${f(D.out.EA.sens[r])} %</td><td class="n">${f(D.out.ES.sens[r]-D.out.EA.sens[r])} pp</td></tr>`).join('');
+// Histórico
+const svg=document.getElementById('hist'),H=D.hist;
+const draw=()=>{const W=svg.clientWidth,Ht=svg.clientHeight,ml=40,mr=12,mt=10,mb=26,n=H.length;
+  const vals=H.flatMap(x=>[x[1],x[2],x[3]]).filter(v=>v!=null),lo=Math.floor(Math.min(...vals)),hi=Math.ceil(Math.max(...vals));
+  const X=i=>ml+i/(n-1)*(W-ml-mr),Y=v=>mt+(hi-v)/(hi-lo)*(Ht-mt-mb);let s='';
+  for(let v=lo;v<=hi;v+=2){s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;}
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+  const step=W<520?4:2;H.forEach((x,i)=>{if(x[0].endsWith('T1')&&(+x[0].slice(0,4))%step===0)s+=`<text x="${X(i)}" y="${Ht-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${x[0].slice(0,4)}</text>`});
+  // área entre Taylor España y tipo BCE
+  {let blocks=[],cur=[];H.forEach((x,i)=>{if(x[1]==null||x[3]==null){if(cur.length)blocks.push(cur);cur=[];}else cur.push(i)});if(cur.length)blocks.push(cur);
+  for(const b of blocks){const up=b.map(i=>`${X(i)},${Y(H[i][1])}`),dn=b.map(i=>`${X(i)},${Y(H[i][3])}`).reverse();s+=`<polygon points="${up.concat(dn).join(' ')}" fill="var(--red)" opacity=".10"/>`;}}
+  const line=(j,col,w)=>{let out='',seg=[];H.forEach((x,i)=>{if(x[j]==null){if(seg.length)out+=`<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${seg.join(' ')}"/>`;seg=[];}else seg.push(`${X(i)},${Y(x[j])}`)});if(seg.length)out+=`<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${seg.join(' ')}"/>`;return out;};
+  s+=line(2,'var(--ea)',2)+line(3,'var(--ink)',2.4)+line(1,'var(--red)',2.6);
+  const L=H[n-1];s+=`<circle cx="${X(n-1)}" cy="${Y(L[1])}" r="4" fill="var(--red)"/>`;
+  svg.innerHTML=s;};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+// r* estimado
+{const G=D.gtrend;for(const k of ['ES','EA']){document.getElementById('tg'+k).textContent=f(G[k])+' %';document.getElementById('tg'+k+'2').textContent=f(G[k])+' %';}
+const sv=document.getElementById('rsfig'),R=D.rstar;
+const drawR=()=>{const W=sv.clientWidth,Ht=sv.clientHeight,ml=40,mr=12,mt=10,mb=26,n=R.ES.length;
+  const vals=['ES','EA'].flatMap(k=>R[k].flatMap(x=>[x[1]-x[2],x[1]+x[2]])),lo=Math.floor(Math.min(...vals)),hi=Math.ceil(Math.max(...vals));
+  const X=i=>ml+i/(n-1)*(W-ml-mr),Y=v=>mt+(hi-v)/(hi-lo)*(Ht-mt-mb);let s='';
+  for(let v=lo;v<=hi;v+=1){s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;}
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+  const step=W<520?4:2;R.ES.forEach((x,i)=>{if(x[0].endsWith('T1')&&(+x[0].slice(0,4))%step===0)s+=`<text x="${X(i)}" y="${Ht-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${x[0].slice(0,4)}</text>`});
+  for(const [k,col,op] of [['EA','var(--ea)',.16],['ES','var(--red)',.14]]){const up=R[k].map((x,i)=>`${X(i)},${Y(x[1]+x[2])}`),dn=R[k].map((x,i)=>`${X(i)},${Y(x[1]-x[2])}`).reverse();
+    s+=`<polygon points="${up.concat(dn).join(' ')}" fill="${col}" opacity="${op}"/>`;}
+  for(const [k,col,w] of [['EA','var(--ea)',2.2],['ES','var(--red)',2.6]]){s+=`<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${R[k].map((x,i)=>`${X(i)},${Y(x[1])}`).join(' ')}"/>`;
+    const L=R[k][n-1];s+=`<circle cx="${X(n-1)}" cy="${Y(L[1])}" r="4" fill="${col}"/><text x="${X(n-1)-8}" y="${Y(L[1])+(k==='ES'?-10:18)}" text-anchor="end" font-size="13" font-weight="700" fill="${col}">${f(L[1])} %</text>`;}
+  sv.innerHTML=s;};
+new ResizeObserver(drawR).observe(sv);}
+// Últimos datos
+{const I=D.infl,sv=document.getElementById('inf');
+const dI=()=>{const W=sv.clientWidth,Ht=sv.clientHeight,ml=34,mr=44,mt=10,mb=26,n=I.m.length;const lo=0,hi=6;
+ const X=i=>ml+i/(n-1)*(W-ml-mr),Y=v=>mt+(hi-v)/(hi-lo)*(Ht-mt-mb);let s='';
+ for(let v=lo;v<=hi;v++)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
+ s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(2)}" y2="${Y(2)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+ I.m.forEach((m,i)=>{if(m.endsWith('-01')||m.endsWith('-07'))s+=`<text x="${X(i)}" y="${Ht-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${m.endsWith('-01')?'ene ':'jul '}${m.slice(2,4)}</text>`});
+ for(const [k,col,w] of [['EA','var(--ea)',2.2],['ES','var(--red)',2.6]]){s+=`<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${I[k].map((v,i)=>`${X(i)},${Y(v)}`).join(' ')}"/>`;
+  const v=I[k][n-1];s+=`<circle cx="${X(n-1)}" cy="${Y(v)}" r="4" fill="${col}"/><text x="${X(n-1)+7}" y="${Y(v)+(k==='ES'?-4:12)}" font-size="13" font-weight="700" fill="${col}">${f(v,1)}</text>`;}
+ sv.innerHTML=s;};new ResizeObserver(dI).observe(sv);
+const P=D.pib,sp=document.getElementById('pib');
+const dP=()=>{const W=sp.clientWidth,Ht=sp.clientHeight,ml=34,mr=8,mt=18,mb=26,n=P.q.length;const lo=0,hi=1;
+ const Y=v=>mt+(hi-v)/(hi-lo)*(Ht-mt-mb),gw=(W-ml-mr)/n,bw=Math.min(26,gw*0.34);let s='';
+ for(let v=0;v<=1.0001;v+=0.25)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${f(v,2)}</text>`;
+ P.q.forEach((q,i)=>{const cx=ml+gw*(i+.5);
+  [['ES','var(--red)',-1],['EA','var(--ea)',1]].forEach(([k,col,o])=>{const v=P[k][i],x=cx+(o<0?-bw-1:1);s+=`<rect x="${x}" y="${Y(Math.max(v,0))}" width="${bw}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}" fill="${col}"/>`;
+   if(i===n-1)s+=`<text x="${x+bw/2}" y="${Y(Math.max(v,0))-4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${f(v)}</text>`;});
+  s+=`<text x="${cx}" y="${Ht-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${W<520&&i%2?'':q.replace('20','')}</text>`;});
+ sp.innerHTML=s;};new ResizeObserver(dP).observe(sp);}
+
+}
+</script>
+</body>
+</html>
